@@ -49,8 +49,8 @@ All tags support **amd64** and **arm64** automatically.
 
 | Variant | Tags |
 |---|---|
-| Distroless | `latest`, `25`, `25.4`, `25.4.4.1.1` |
-| Shell | `25-shell`, `25.4-shell`, `25.4.4.1.1-shell` |
+| Distroless | `latest`, `25`, `25.6`, `25.6.5.1` |
+| Shell | `25-shell`, `25.6-shell`, `25.6.5.1-shell` |
 
 ## What's Included
 
@@ -110,7 +110,7 @@ docker build -t myimage:25-shell .                           # shell
 ./build-multiarch.sh
 
 # CI/CD, automatic on git tag push
-git tag 25.4.4.1.1-graalce && git push origin 25.4.4.1.1-graalce
+git tag 25.6.5.1-graalce && git push origin 25.6.5.1-graalce
 ```
 
 The CI workflow ([`.github/workflows/docker-image.yml`](.github/workflows/docker-image.yml)) passes the GraalVM version as build args to both Dockerfiles. The same defaults are also set in the Dockerfiles and `build-multiarch.sh`, so keep them in sync (see below).
@@ -147,7 +147,7 @@ Works on Intel/AMD (x86_64), Apple Silicon (M1/M2/M3/M4), AWS Graviton, and ARM 
 2. Update the same values in `Dockerfile`, `Dockerfile.distroless`, and `build-multiarch.sh`
 3. Update the version in this `README.md`
 4. Test locally: `docker build -f Dockerfile.distroless .`
-5. Tag and push: `git tag 25.4.4.1.1-graalce && git push origin 25.4.4.1.1-graalce`
+5. Tag and push: `git tag 25.6.5.1-graalce && git push origin 25.6.5.1-graalce`
 
 ## License
 
