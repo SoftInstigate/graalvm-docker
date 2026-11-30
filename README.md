@@ -7,7 +7,7 @@ GraalVM Docker images for running [RESTHeart](https://restheart.org) and other h
 
 ## Why This Exists
 
-RESTHeart runs on GraalVM in production. Official GraalVM images weigh ~878 MB and ship with GUI libraries, native-image tools, and debug symbols that a headless server never uses.
+RESTHeart runs on GraalVM in production. Official GraalVM images weigh ~878 MB and ship with JavaFX/GUI toolkit libraries, native-image tools, and debug symbols that a headless server never uses.
 
 This repository strips those components during the Docker build, producing images at ~285 MB (68% smaller). The distroless variant, based on [Google's distroless](https://github.com/GoogleContainerTools/distroless), removes the shell and package manager entirely, reducing the CVE surface by ~90%. Both images are built for `amd64` and `arm64` and published to Docker Hub as `softinstigate/graalvm`.
 
@@ -56,23 +56,24 @@ All tags support **amd64** and **arm64** automatically.
 
 - GraalVM JDK 25 (HotSpot + GraalVM JIT)
 - All Java standard libraries
+- AWT libraries (fonts, imaging) for headless use, e.g. report/image generation
 - Headless mode (`JAVA_OPTS="-Djava.awt.headless=true"`)
 - HTTPS/TLS support (CA certificates)
 
 ## What's Removed (Size Optimization)
 
-Server-side Java does not need GUI toolkits, native-image build tools, or static libraries. The build strips ~593 MB of components:
+Server-side Java does not need GUI toolkits, native-image build tools, or static libraries. The build strips the following components (approximate savings; AWT/font/imaging libraries are intentionally kept):
 
 | Removed | Savings |
 |---|---|
-| GUI libraries (AWT, Swing, JavaFX) | ~20 MB |
+| JavaFX, GStreamer, splash-screen libraries | ~20 MB |
 | Native-image build tools | ~37 MB |
 | Static libraries | ~183 MB |
 | SubstrateVM components | ~64 MB |
 | jmods | ~110 MB |
 | Samples/demos | ~60 MB |
 
-See [Docker Build Architecture](openwiki/architecture/docker-build.md) for the full rationale.
+The exact removal lists are in the `downloader` stage of [`Dockerfile`](Dockerfile) and [`Dockerfile.distroless`](Dockerfile.distroless).
 
 ## Using as a Base Image
 
@@ -112,7 +113,7 @@ docker build -t myimage:25-shell .                           # shell
 git tag 25.4.4.1.1-graalce && git push origin 25.4.4.1.1-graalce
 ```
 
-The `GRAALVM_VERSION` is defined once in [`.github/workflows/docker-image.yml`](.github/workflows/docker-image.yml) and passed as a build arg to both Dockerfiles.
+The CI workflow ([`.github/workflows/docker-image.yml`](.github/workflows/docker-image.yml)) passes the GraalVM version as build args to both Dockerfiles. The same defaults are also set in the Dockerfiles and `build-multiarch.sh`, so keep them in sync (see below).
 
 ## Debugging Distroless
 
@@ -143,7 +144,7 @@ Works on Intel/AMD (x86_64), Apple Silicon (M1/M2/M3/M4), AWS Graviton, and ARM 
 ## Updating GraalVM Version
 
 1. Set `GRAALVM_VERSION`, `GRAALVM_RELEASE_TAG`, and `GRAALVM_ARCHIVE_VERSION` in [`.github/workflows/docker-image.yml`](.github/workflows/docker-image.yml)
-2. Update the same values in `Dockerfile` and `Dockerfile.distroless`
+2. Update the same values in `Dockerfile`, `Dockerfile.distroless`, and `build-multiarch.sh`
 3. Update the version in this `README.md`
 4. Test locally: `docker build -f Dockerfile.distroless .`
 5. Tag and push: `git tag 25.4.4.1.1-graalce && git push origin 25.4.4.1.1-graalce`
